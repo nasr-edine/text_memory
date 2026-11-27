@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#23367a">
+<title>Mémo – apprendre par cœur</title>
+<style>
+/* Design : cahier d'école (papier Seyès, encre bleu-noir, stylo rouge de correction) */
+:root{
+  --bg:#fbfcff; --l1:#c9d5f2; --l2:#e2e8f8; --card:#ffffff; --ink:#1d2a5c; --mute:#66708f; --line:#d5ddf2;
+  --accent:#23367a; --accent-ink:#fff; --red:#d63a4a; --redbg:#fde9eb; --ok:#1f8a5b; --okbg:#e2f5ea; --warn:#a86a00; --warnbg:#fff1d2;
+  --ui:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --text:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#131a35; --l1:#25305c; --l2:#1b2446; --card:#1b2447; --ink:#eef1ff; --mute:#9aa5cc; --line:#2f3b6b;
+  --accent:#9db3ff; --accent-ink:#131a35; --red:#ff8590; --redbg:#40202b; --ok:#7ee2a8; --okbg:#173a2c; --warn:#f2c46b; --warnbg:#3b2f14;}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--ink);font:16px/1.5 var(--ui);background-color:var(--bg);
+  background-image:repeating-linear-gradient(to bottom,transparent 0 31px,var(--l1) 31px 32px),repeating-linear-gradient(to right,transparent 0 31px,var(--l2) 31px 32px)}
+#app{max-width:720px;margin:0 auto;padding:16px 16px 90px}
+h1{font-size:30px;margin:0;letter-spacing:-.02em}
+h2{margin:0 0 6px;font-size:20px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 14px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:18px;margin:0 0 16px}
+.center{text-align:center}.big{font-size:44px}
+.mute{color:var(--mute)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 4px}
+.btn{font:inherit;font-weight:700;border:2px solid var(--ink);background:var(--card);color:var(--ink);padding:10px 16px;border-radius:12px;cursor:pointer;min-height:46px}
+.btn:hover{background:var(--l2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.1)}
+.btn.danger{color:var(--red);border-color:var(--red)}
+.btn.rec{background:var(--red);border-color:var(--red);color:#fff}
+.btn.wide{width:100%;padding:15px;font-size:18px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.ghost,.icon,.link{font:inherit;background:none;border:0;color:var(--mute);cursor:pointer;padding:8px}
+.link{display:block;margin:10px auto 0;text-decoration:underline}
+.icon{font-size:24px}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.chip{font:inherit;font-weight:700;padding:7px 15px;border-radius:99px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chip.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.chip.add{border-style:dashed;color:var(--mute)}
+.txt{font-family:var(--text);font-size:clamp(19px,4.8vw,25px);line-height:1.7;white-space:pre-line;margin:14px 0;padding-left:14px;border-left:3px solid var(--red)}
+.ini{letter-spacing:.06em;color:var(--mute)}
+.veil{margin:14px 0;padding:22px;border:2px dashed var(--line);border-radius:12px;text-align:center;color:var(--mute)}
+.cue{margin:10px 0;padding:10px 12px;border-radius:10px;background:var(--l2);font-family:var(--text);white-space:pre-line}
+.cue small{display:block;font-family:var(--ui);color:var(--mute)}
+textarea,input,select{width:100%;font:inherit;padding:12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+textarea{font-family:var(--text);font-size:19px;line-height:1.5;resize:vertical}
+label{display:block;font-weight:700;margin:12px 0 4px}
+.w-ok{color:var(--ok)}
+.w-miss{color:var(--red);text-decoration:underline wavy;text-underline-offset:4px}
+.score{display:flex;align-items:baseline;gap:12px;margin:6px 0}
+.score b{font-size:48px;line-height:1}
+.score.ok b,.score.ok span{color:var(--ok)}.score.bad b,.score.bad span{color:var(--red)}
+.sh{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.sh b{font-size:18px}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.st{font-size:13px;padding:3px 10px;border-radius:99px;border:1.5px solid var(--line);color:var(--mute)}
+.st.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.st.done{color:var(--ok);border-color:var(--ok)}
+.st.warn{background:var(--red);border-color:var(--red);color:#fff}
+.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin:8px 0 16px}
+.bar i{display:block;height:100%;background:var(--ok);transition:width .4s}
+.strip{display:flex;gap:3px;flex-wrap:wrap;margin:10px 0}
+.strip i{width:16px;height:9px;border-radius:3px;background:var(--line)}
+.strip .c1{background:#e6b333}.strip .c2{background:#8cc36a}.strip .c3{background:var(--ok)}.strip .cdue{background:var(--red)}
+.strip .cur{outline:2px solid var(--ink);outline-offset:1px}
+.legend{font-size:13px;color:var(--mute);text-align:center;margin:0 0 16px}
+.wait{padding:8px 12px;border-radius:10px;background:var(--okbg);color:var(--ok);margin:6px 0}
+.selfrow{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;font:inherit;color:inherit;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 12px;margin:8px 0;cursor:pointer}
+.selfrow .txt{font-size:18px;margin:0;padding-left:10px}
+.selfrow.bad{border-color:var(--warn);background:var(--warnbg)}
+.pv{font-family:var(--text);white-space:pre-line;margin:6px 0;padding-left:10px;border-left:3px solid var(--line)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);background:var(--ink);color:var(--card);padding:10px 18px;border-radius:99px;opacity:0;pointer-events:none;transition:.25s;max-width:90vw;z-index:9}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" role="status"></div>
+<noscript>Cette application a besoin de JavaScript.</noscript>
+<script>
+'use strict';
+/*UTILS*/
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-3);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const DAY=864e5;
+const endOfToday=()=>{const d=new Date();d.setHours(23,59,59,999);return d.getTime()};
+const startOfDay=ts=>{const d=new Date(ts);d.setHours(0,0,0,0);return d.getTime()};
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2600)}
+function whenLabel(ts){const d=Math.round((startOfDay(ts)-startOfDay(Date.now()))/DAY);return d<=0?"aujourd'hui":d===1?'demain':new Date(ts).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}
+
+/* =====================================================================
+   ALGO — moteur de mémorisation (aucune dépendance à l'interface).
+   Pour améliorer l'apprentissage, on modifie ici : CFG, nextTask(), apply().
+   Boucle : morceau → écouter ×2 → lire à voix haute → avec aide → de mémoire
+            → (réussi) enchaînement cumulatif → … → récitation complète
+            → (échec) morceaux faibles → travail ciblé → nouvelle récitation
+            → (réussi) révision espacée (SM-2 par morceau)
+   ===================================================================== */
+/* =====================================================================
+   MATCHER — compare ce que l'enfant a écrit/dicté avec le texte attendu.
+   Tolérant : majuscules, accents (quelle que soit leur forme Unicode),
+   ponctuation, apostrophes, fautes d'orthographe légères, homophones/accords.
+   ===================================================================== */
+/*MATCHER*/
+const Matcher=(()=>{
+  const OPT={extraPenalty:.25,hesitated:.4};
+  const WORD=/[\p{L}\p{M}\p{N}]+/gu;               // \p{M} : un accent « décomposé » reste dans le mot
+  const nfc=s=>String(s).normalize('NFC');
+  const norm=w=>w.toLowerCase().replace(/œ/g,'oe').replace(/æ/g,'ae').normalize('NFD').replace(/\p{M}/gu,'');
+  const kc=new Map(),ec=new Map();
+  const key=w=>{let k=kc.get(w);if(k!==undefined)return k;
+    k=w.replace(/ph/g,'f').replace(/(.)\1+/g,'$1').replace(/aient$/,'ait');          // « clé sonore » légère
+    if(k.length>4)k=k.replace(/(er|ez)$/,'');                                          // donner / donné / donnez
+    if(k.length>3)k=k.replace(/[sxtd]$/,'');if(k.length>3)k=k.replace(/e$/,'');        // pluriels, terminaisons muettes
+    if(kc.size>5e4)kc.clear();kc.set(w,k);return k};
+  const tokens=s=>[...nfc(s).matchAll(WORD)].map(m=>({raw:m[0],n:norm(m[0])}));
+  function mapWords(raw,fn){raw=nfc(raw);let out='',last=0,k=0;for(const m of raw.matchAll(WORD)){out+=esc(raw.slice(last,m.index))+fn(m[0],k++);last=m.index+m[0].length}return out+esc(raw.slice(last))}
+  function lev(a,b){let prev=Array.from({length:b.length+1},(_,j)=>j);for(let i=1;i<=a.length;i++){const cur=[i];for(let j=1;j<=b.length;j++)cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));prev=cur}return prev[b.length]}
+  function eqRaw(a,b){
+    if(key(a)===key(b))return true;
+    const m=Math.min(a.length,b.length);if(m<=3||Math.abs(a.length-b.length)>2||a[0]!==b[0])return false; // mots courts : exacts
+    return lev(a,b)<=(m<=6?1:2);                    // 1 faute (mots moyens) ou 2 (mots longs)
+  }
+  function eq(a,b){ // mots déjà normalisés ; résultat mis en cache (gros gain sur les longs textes)
+    if(a===b)return true;const id=a+'|'+b;let r=ec.get(id);
+    if(r===undefined){r=eqRaw(a,b);if(ec.size>3e5)ec.clear();ec.set(id,r)}return r}
+  function align(ref,usr){ // plus longue sous-suite commune, avec égalité tolérante
+    const n=ref.length,m=usr.length,W=m+1,L=new Uint16Array((n+1)*W);
+    for(let i=1;i<=n;i++)for(let j=1;j<=m;j++)L[i*W+j]=eq(ref[i-1],usr[j-1])?L[(i-1)*W+j-1]+1:Math.max(L[(i-1)*W+j],L[i*W+j-1]);
+    const mr=new Array(n).fill(false),mu=new Array(m).fill(false);let i=n,j=m;
+    while(i>0&&j>0){if(eq(ref[i-1],usr[j-1])&&L[i*W+j]===L[(i-1)*W+j-1]+1){mr[i-1]=mu[j-1]=true;i--;j--}else if(L[(i-1)*W+j]>=L[i*W+j-1])i--;else j--}
+    return {mr,mu};
+  }
+  function grade(t,a,b,input){
+    const ref=[];for(let c=a;c<=b;c++)tokens(t.chunks[c].text).forEach(w=>ref.push({n:w.n,c}));
+    const ut=tokens(input),{mr,mu}=align(ref.map(r=>r.n),ut.map(w=>w.n));
+    const hit=mr.filter(Boolean).length,extraN=mu.filter(x=>!x).length;
+    const score=ref.length?Math.max(0,(hit-OPT.extraPenalty*extraN)/ref.length):0;
+    const per=[];for(let c=a;c<=b;c++){let tot=0,h=0;ref.forEach((r,k)=>{if(r.c===c){tot++;if(mr[k])h++}});per.push(tot?h/tot:1)}
+    return {score,per,mr,extras:ut.filter((_,k)=>!mu[k]).map(w=>w.raw)};
+  }
+  function gradeSelf(a,b,hes){const per=[];for(let i=a;i<=b;i++)per.push(hes[i]?OPT.hesitated:1);return {score:per.reduce((x,y)=>x+y,0)/per.length,per,self:true}}
+  // Dictée : certains navigateurs renvoient des résultats cumulatifs (« bon », « bon jour », « bon jour à tous »)
+  function mergeResults(list){const out=[];list.forEach(t=>{t=t.trim();if(!t)return;if(out.length&&t.startsWith(out[out.length-1]))out[out.length-1]=t;else out.push(t)});return out.join(' ')}
+  return {OPT,tokens,mapWords,eq,align,grade,gradeSelf,mergeResults,norm};
+})();
+/*END MATCHER*/
+
+/*ALGO*/
+const Algo=(()=>{
+  const CFG={
+    passAssisted:.70,   // seuil de réussite avec les premières lettres
+    passHidden:.85,     // seuil de réussite de mémoire
+    passFull:.85,       // seuil pour la récitation complète
+    weakChunk:.80,      // en dessous : morceau considéré faible
+    cumWindow:5,        // nb max de morceaux dans l'enchaînement cumulatif
+    fullIntervals:[2,5,10,21,45,90], // jours entre récitations complètes
+    maxInterval:180
+  };
+  const {tokens,mapWords,grade,gradeSelf}=Matcher; // comparaison de textes : voir Matcher
+  const rangeText=(t,a,b)=>t.chunks.slice(a,b+1).map(c=>c.text).join('\n');
+  function passed(task,score){return score>=(task.purpose==='full'?CFG.passFull:task.mode==='assisted'?CFG.passAssisted:CFG.passHidden)}
+
+  /* ---- découpage en morceaux (strophes/lignes/phrases) ---- */
+  const sent=l=>(l.match(/[^.!?…]+(?:[.!?…]+["»”')]*|$)\s*/g)||[l]).map(s=>s.trim()).filter(Boolean);
+  function split(raw,per){
+    const paras=raw.replace(/\r/g,'').split(/\n\s*\n/).map(p=>p.split('\n').map(l=>l.trim()).filter(Boolean)).filter(p=>p.length);
+    const total=paras.reduce((s,p)=>s+p.length,0),out=[];
+    paras.forEach(p=>{const u=p.flatMap(l=>(total<3||l.length>180)?sent(l):[l]);for(let i=0;i<u.length;i+=per)out.push(u.slice(i,i+per).join('\n'))});
+    return out;
+  }
+  function newText({title,lang,raw,per}){
+    return {id:uid(),title,lang,raw,per,created:Date.now(),
+      chunks:split(raw,per).map(text=>({text,s:{learned:false,ease:2.5,interval:0,reps:0,due:0,lapses:0,last:null,hist:[]}})),
+      p:{phase:'learning',cur:0,step:'listen',fails:0,retry:'hidden',ra:0,rb:0,targeted:[],tStep:'remedy',rIdx:null,rStep:'test',fullBox:0,fullDue:0,log:[]}};
+  }
+  /* ---- répétition espacée (SM-2 simplifié, par morceau) ---- */
+  function sm2(s,q,now){s.reps++;s.interval=s.reps===1?1:s.reps===2?3:Math.round(s.interval*s.ease);s.interval=Math.min(CFG.maxInterval,Math.max(1,s.interval));
+    s.ease=Math.min(3,Math.max(1.3,s.ease+.1-(5-q)*(.08+(5-q)*.02)));s.due=now+s.interval*DAY}
+  function lapse(s,now){s.reps=0;s.interval=0;s.lapses++;s.ease=Math.max(1.3,s.ease-.15);s.due=now}
+  const quality=x=>x>=.98?5:x>=.9?4:3;
+  const dueChunks=t=>{const e=endOfToday();return t.chunks.map((c,i)=>i).filter(i=>{const s=t.chunks[i].s;return s.learned&&s.due&&s.due<=e})
+    .sort((a,b)=>t.chunks[a].s.due-t.chunks[b].s.due)};
+  const cue=(t,i)=>i>0?t.chunks[i-1].text:`« ${t.title} » — début du texte`;
+
+  /* ---- machine à états : quelle est la prochaine tâche ? ---- */
+  function nextTask(t){
+    const p=t.p,n=t.chunks.length;
+    switch(p.phase){
+      case 'learning':{const i=p.cur;switch(p.step){
+        case 'listen':return {kind:'listen',a:i,b:i};
+        case 'read':return {kind:'read',a:i,b:i};
+        case 'assisted':return {kind:'recall',mode:'assisted',a:i,b:i,purpose:'chunk'};
+        case 'hidden':return {kind:'recall',mode:'hidden',a:i,b:i,purpose:'chunk'};
+        case 'cumul':return {kind:'recall',mode:'hidden',a:Math.max(0,i-CFG.cumWindow+1),b:i,purpose:'cumul'};
+        case 'remedy':return {kind:'remedy',a:p.ra,b:p.rb}}break}
+      case 'full':return {kind:'recall',mode:'hidden',a:0,b:n-1,purpose:'full'};
+      case 'targeted':{const i=p.targeted[0];return p.tStep==='remedy'?{kind:'remedy',a:i,b:i}:{kind:'recall',mode:'hidden',a:i,b:i,purpose:'targeted',cue:cue(t,i)}}
+      case 'review':{
+        if(p.rIdx!=null){const i=p.rIdx;return p.rStep==='remedy'?{kind:'remedy',a:i,b:i}:{kind:'recall',mode:'hidden',a:i,b:i,purpose:'review',cue:cue(t,i)}}
+        const d=dueChunks(t);if(d.length)return {kind:'recall',mode:'hidden',a:d[0],b:d[0],purpose:'review',cue:cue(t,d[0])};
+        if(p.fullDue<=endOfToday())return {kind:'recall',mode:'hidden',a:0,b:n-1,purpose:'full'};
+        return null}
+    }
+    return null;
+  }
+  const toRemedy=(p,retry,a,b)=>{p.step='remedy';p.retry=retry;p.ra=a;p.rb=b};
+  function apply(t,task,res){
+    const p=t.p,C=t.chunks,n=C.length,now=Date.now();
+    if(task.kind==='listen'){p.step='read';return}
+    if(task.kind==='read'){p.step='assisted';return}
+    if(task.kind==='remedy'){if(p.phase==='learning')p.step=p.retry;else if(p.phase==='targeted')p.tStep='test';else p.rStep='test';return}
+    const ok=passed(task,res.score);
+    res.per.forEach((v,k)=>{const s=C[task.a+k].s;s.last=v;s.hist=(s.hist||[]).concat(+v.toFixed(2)).slice(-8)});
+    p.log.push({t:now,purpose:task.purpose,a:task.a,b:task.b,score:+res.score.toFixed(2)});if(p.log.length>300)p.log.shift();
+    switch(task.purpose){
+      case 'chunk':
+        if(task.mode==='assisted'){if(ok){p.step='hidden';p.fails=0}else toRemedy(p,'assisted',p.cur,p.cur)}
+        else if(ok){C[p.cur].s.learned=true;p.fails=0;
+          if(p.cur>0)p.step='cumul';else advance(t)}
+        else{p.fails++;toRemedy(p,p.fails>=2?'assisted':'hidden',p.cur,p.cur)}
+        break;
+      case 'cumul':if(ok)advance(t);else toRemedy(p,'cumul',task.a,task.b);break;
+      case 'full':
+        if(ok){
+          C.forEach((c,i)=>{const acc=res.per[i];if(acc<CFG.weakChunk)lapse(c.s,now);else if(!c.s.due||c.s.due<=endOfToday())sm2(c.s,quality(acc),now)});
+          p.phase='review';p.fullDue=now+CFG.fullIntervals[Math.min(p.fullBox,CFG.fullIntervals.length-1)]*DAY;p.fullBox++;p.rIdx=null;p.rStep='test';
+        }else{ // identifier les morceaux faibles
+          const idx=C.map((_,i)=>i);let weak=idx.filter(i=>res.per[i]<CFG.weakChunk).sort((x,y)=>res.per[x]-res.per[y]);
+          if(!weak.length)weak=idx.sort((x,y)=>res.per[x]-res.per[y]).slice(0,2);
+          weak.forEach(i=>lapse(C[i].s,now));p.targeted=weak;p.phase='targeted';p.tStep='remedy';
+        }
+        break;
+      case 'targeted':p.tStep='remedy';if(ok){p.targeted.shift();if(!p.targeted.length){p.phase='full'}}break;
+      case 'review':{const s=C[task.a].s;
+        if(ok){sm2(s,quality(res.score),now);p.rIdx=null;p.rStep='test'}
+        else{if(p.rIdx!==task.a)lapse(s,now);p.rIdx=task.a;p.rStep='remedy'}break}
+    }
+  }
+  function advance(t){const p=t.p;if(p.cur>=t.chunks.length-1){p.phase='full'}else{p.cur++;p.step='listen';p.fails=0}}
+  function status(t){
+    const p=t.p,n=t.chunks.length,learned=t.chunks.filter(c=>c.s.learned).length;
+    if(p.phase==='review'){const d=dueChunks(t).length;
+      if(d||p.fullDue<=endOfToday())return {kind:'review',label:d?`${d} morceau${d>1?'x':''} à réviser`:'Récitation complète à faire'};
+      const next=Math.min(p.fullDue,...t.chunks.map(c=>c.s.due||Infinity));return {kind:'wait',label:'À jour',next:isFinite(next)?next:Date.now()+DAY}}
+    if(p.phase==='full')return {kind:'learn',label:'Prêt pour la récitation complète'};
+    if(p.phase==='targeted')return {kind:'learn',label:`Points faibles à retravailler : ${p.targeted.length}`};
+    return {kind:'learn',label:`Apprentissage : ${learned}/${n} morceaux`};
+  }
+  return {CFG,tokens,mapWords,split,newText,grade,gradeSelf,passed,nextTask,apply,status,dueChunks,rangeText};
+})();
+/*END ALGO*/
+
+/* =====================  STOCKAGE (localStorage)  ===================== */
+const Store={KEY:'memo.v1',
+  fresh(){const id=uid();return {v:1,cur:id,profiles:[{id,name:'Moi',texts:[]}],settings:{rate:.9,voice:''}}},
+  load(){try{const d=JSON.parse(localStorage.getItem(this.KEY));if(d&&Array.isArray(d.profiles)&&d.profiles.length){d.settings=Object.assign({rate:.9,voice:''},d.settings);return d}}catch(e){}return this.fresh()},
+  save(db){try{localStorage.setItem(this.KEY,JSON.stringify(db))}catch(e){toast("⚠️ Sauvegarde impossible (stockage bloqué ?)")}}};
+
+/* =====================  VOIX : lecture (TTS) et dictée (STT)  ===================== */
+const TTS={ok:'speechSynthesis' in window,gen:0,voices:[],
+  init(){if(!this.ok)return;const f=()=>{this.voices=speechSynthesis.getVoices();if(App.view==='settings')render()};this.voices=speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=f},
+  pick(lang){const pre=lang.slice(0,2).toLowerCase(),L=lang.toLowerCase(),vs=this.voices.filter(v=>v.lang.toLowerCase().replace('_','-').startsWith(pre));
+    return vs.find(v=>v.voiceURI===App.db.settings.voice)||vs.find(v=>v.lang.toLowerCase().replace('_','-')===L)||vs[0]||null},
+  parts(text){return text.split('\n').flatMap(l=>l.length>200?(l.match(/[^.!?;:]+[.!?;:]*\s*/g)||[l]):[l]).map(s=>s.trim()).filter(Boolean)},
+  async speak(text,lang){if(!this.ok)return false;this.stop();const g=++this.gen;await sleep(80);const v=this.pick(lang);
+    for(const p of this.parts(text)){if(g!==this.gen)return false;
+      const ok=await new Promise(res=>{const u=new SpeechSynthesisUtterance(p);u.lang=lang;u.rate=App.db.settings.rate;if(v)u.voice=v;u.onend=()=>res(true);u.onerror=()=>res(false);speechSynthesis.speak(u)});
+      if(!ok)return false}
+    return g===this.gen},
+  stop(){this.gen++;if(this.ok)speechSynthesis.cancel()}};
+const STT={R:window.SpeechRecognition||window.webkitSpeechRecognition,on:false,rec:null,
+  get ok(){return !!this.R},
+  start(lang,onText,onEnd){const r=this.rec=new this.R();r.lang=lang;r.continuous=true;r.interimResults=true;
+    r.onresult=e=>{const l=[];for(let i=0;i<e.results.length;i++)l.push(e.results[i][0].transcript);onText(Matcher.mergeResults(l))};
+    r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')toast('Micro refusé : autorise-le dans le navigateur');else if(e.error!=='no-speech'&&e.error!=='aborted')toast('Dictée indisponible ('+e.error+')')};
+    r.onend=()=>{this.on=false;onEnd()};this.on=true;try{r.start()}catch(e){this.on=false}},
+  stop(){try{this.rec&&this.rec.stop()}catch(e){}this.on=false}};
+
+/* =====================  ÉTAT & NAVIGATION  ===================== */
+const App={db:Store.load(),view:'home',arg:null,run:0,mount:null};
+const S={id:null,task:null,plays:0,res:null,selfStage:0,hes:{},rev0:0};
+const prof=()=>App.db.profiles.find(p=>p.id===App.db.cur)||App.db.profiles[0];
+const findText=id=>prof().texts.find(t=>t.id===id);
+const save=()=>Store.save(App.db);
+const LANGS=[['fr-FR','Français'],['en-GB','English (UK)'],['en-US','English (US)'],['es-ES','Español'],['de-DE','Deutsch'],['it-IT','Italiano'],['pt-PT','Português'],['nl-NL','Nederlands']];
+function render(){TTS.stop();STT.stop();App.run++;App.mount=null;
+  const f={home:vHome,form:vForm,session:vSession,settings:vSettings}[App.view];const html=f();
+  $('#app').innerHTML=html;const m=App.mount;App.mount=null;if(m)m()}
+function go(view,arg){App.view=view;App.arg=arg;render();scrollTo(0,0)}
+function resetStep(){S.plays=0;S.res=null;S.selfStage=0;S.hes={}}
+function step(){resetStep();render();scrollTo(0,0)}
+function openSession(id){S.id=id;resetStep();S.rev0=Algo.dueChunks(findText(id)).length;go('session')}
+
+/* =====================  VUES  ===================== */
+function vHome(){
+  const P=prof(),e=endOfToday();
+  let h=`<header class="top"><h1>Mémo</h1><button class="icon" data-act="settings" aria-label="Réglages">⚙️</button></header>`;
+  h+=`<div class="chips">${App.db.profiles.map(p=>`<button class="chip ${p.id===P.id?'on':''}" data-act="profile" data-id="${p.id}">${esc(p.name)}</button>`).join('')}<button class="chip add" data-act="newProfile">+ élève</button></div>`;
+  if(!P.texts.length)h+=`<div class="card"><h2>Bienvenue !</h2><p>Ajoute un poème, une chanson ou une leçon. Mémo le découpe en petits morceaux, te le fait écouter, puis te fait réciter de mémoire — en revenant plus souvent sur ce qui est fragile.</p></div>`;
+  P.texts.forEach(t=>{
+    const st=Algo.status(t),p=t.p;
+    const strip=t.chunks.map((c,i)=>{const s=c.s;const cl=!s.learned?'':(s.due&&s.due<=e)?'cdue':s.interval>=14?'c3':s.interval>=3?'c2':'c1';return `<i class="${cl} ${p.phase==='learning'&&i===p.cur?'cur':''}"></i>`}).join('');
+    const fresh=p.phase==='learning'&&p.cur===0&&p.step==='listen'&&!t.chunks[0].s.learned;
+    const act=st.kind==='wait'
+      ?`<div class="wait">✅ À jour — prochaine révision <b>${whenLabel(st.next)}</b></div><button class="btn" data-act="fullNow" data-id="${t.id}">Réciter quand même</button>`
+      :`<button class="btn primary" data-act="start" data-id="${t.id}">${st.kind==='review'?'🔁 Réviser':fresh?'▶ Commencer':'▶ Continuer'}</button>`;
+    h+=`<div class="card"><h2>${esc(t.title)}</h2><div class="mute">${t.chunks.length} morceaux · ${esc((LANGS.find(l=>l[0]===t.lang)||[0,t.lang])[1])} · ${st.label}</div><div class="strip">${strip}</div><div class="row">${act}<button class="ghost" data-act="editText" data-id="${t.id}">Modifier</button><button class="ghost" data-act="delText" data-id="${t.id}">Supprimer</button></div></div>`;
+  });
+  if(P.texts.length)h+=`<p class="legend">Morceaux : gris = pas encore · jaune = fragile · vert = solide · rouge = à réviser</p>`;
+  return h+`<button class="btn primary wide" data-act="newText">+ Nouveau texte</button>`;
+}
+const SAMPLE=`Maître Corbeau, sur un arbre perché,
+Tenait en son bec un fromage.
+Maître Renard, par l'odeur alléché,
+Lui tint à peu près ce langage :
+« Et bonjour, Monsieur du Corbeau.
+Que vous êtes joli ! que vous me semblez beau !
+Sans mentir, si votre ramage
+Se rapporte à votre plumage,
+Vous êtes le Phénix des hôtes de ces bois. »
+À ces mots le Corbeau ne se sent pas de joie ;
+Et pour montrer sa belle voix,
+Il ouvre un large bec, laisse tomber sa proie.
+Le Renard s'en saisit, et dit : « Mon bon Monsieur,
+Apprenez que tout flatteur
+Vit aux dépens de celui qui l'écoute :
+Cette leçon vaut bien un fromage, sans doute. »
+Le Corbeau, honteux et confus,
+Jura, mais un peu tard, qu'on ne l'y prendrait plus.`;
+function vForm(){
+  const t=App.arg?findText(App.arg):null;
+  App.mount=()=>{const upd=()=>{const ch=Algo.split($('#f-raw').value,+$('#f-per').value);
+    $('#f-prev').innerHTML=ch.length?`<b>${ch.length} morceau${ch.length>1?'x':''}</b>${ch.slice(0,3).map(c=>`<div class="pv">${esc(c)}</div>`).join('')}${ch.length>3?'<div class="mute">…</div>':''}`:'<span class="mute">Colle ton texte ci-dessus.</span>'};
+    $('#f-raw').oninput=upd;$('#f-per').onchange=upd;upd()};
+  return `<header class="top"><button class="ghost" data-act="home">← Retour</button><h1>${t?'Modifier':'Nouveau texte'}</h1></header>
+  <div class="card"><label for="f-title">Titre</label><input id="f-title" value="${t?esc(t.title):''}" placeholder="Ex. Le Corbeau et le Renard">
+  <label for="f-lang">Langue (pour la voix)</label><select id="f-lang">${LANGS.map(l=>`<option value="${l[0]}" ${t&&t.lang===l[0]?'selected':''}>${l[1]}</option>`).join('')}</select>
+  <label for="f-per">Lignes par morceau</label><select id="f-per">${[1,2,3,4].map(n=>`<option ${((t?t.per:2)===n)?'selected':''}>${n}</option>`).join('')}</select>
+  <label for="f-raw">Texte</label><textarea id="f-raw" rows="10" placeholder="Une ligne par vers. Une ligne vide entre les strophes.">${t?esc(t.raw):''}</textarea>
+  <button class="link" data-act="sample">Charger un exemple (La Fontaine)</button>
+  <div id="f-prev" class="mute" style="margin-top:10px"></div>
+  <div class="row"><button class="btn primary" data-act="saveText">Enregistrer</button></div></div>`;
+}
+function vSettings(){
+  const s=App.db.settings,vs=TTS.voices.slice().sort((a,b)=>a.lang.localeCompare(b.lang));
+  App.mount=()=>{$('#rate').oninput=e=>{s.rate=+e.target.value;$('#rv').textContent=s.rate.toFixed(2);save()};$('#voice').onchange=e=>{s.voice=e.target.value;save()};
+    $('#imp').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.profiles)||!d.profiles.length)throw 0;
+      if(!confirm('Remplacer toutes les données actuelles par cette sauvegarde ?'))return;App.db=d;App.db.settings=Object.assign({rate:.9,voice:''},d.settings);if(!App.db.cur)App.db.cur=d.profiles[0].id;save();toast('Sauvegarde importée ✓');go('home')}catch(x){toast('Fichier non valide')}};r.readAsText(f)}};
+  return `<header class="top"><button class="ghost" data-act="home">← Retour</button><h1>Réglages</h1></header>
+  <div class="card"><h2>🔊 Voix de lecture</h2>${TTS.ok?'':'<p class="w-miss">Lecture vocale non disponible sur ce navigateur.</p>'}
+  <label for="rate">Vitesse : <span id="rv">${s.rate.toFixed(2)}</span></label><input type="range" id="rate" min="0.5" max="1.3" step="0.05" value="${s.rate}">
+  <label for="voice">Voix</label><select id="voice"><option value="">Automatique (selon la langue du texte)</option>${vs.map(v=>`<option value="${esc(v.voiceURI)}" ${v.voiceURI===s.voice?'selected':''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('')}</select>
+  <div class="row"><button class="btn" data-act="testVoice">▶ Tester</button></div></div>
+  <div class="card"><h2>💾 Données</h2><p class="mute">Tout est enregistré dans ce navigateur, sur cet appareil, sans internet. Fais une sauvegarde de temps en temps (ou avant de changer d'appareil).</p>
+  <div class="row"><button class="btn" data-act="export">Exporter</button><button class="btn" data-act="import">Importer</button></div><input type="file" id="imp" accept="application/json,.json" hidden></div>
+  <div class="card"><h2>👧 Élève : ${esc(prof().name)}</h2><div class="row"><button class="btn" data-act="renameProfile">Renommer</button><button class="btn danger" data-act="delProfile">Supprimer</button></div></div>`;
+}
+
+/* ---- séance d'apprentissage ---- */
+function pctOf(t){const p=t.p,n=t.chunks.length;
+  if(p.phase==='learning')return Math.round(t.chunks.filter(c=>c.s.learned).length/n*100);
+  if(p.phase==='review'){const d=Algo.dueChunks(t).length;return S.rev0?Math.max(0,Math.round((1-d/S.rev0)*100)):100}
+  return p.phase==='targeted'?60:90}
+function sessionHead(t,task){
+  const p=t.p,n=t.chunks.length;let title,steps='';
+  if(p.phase==='learning'){title=`Morceau ${p.cur+1} sur ${n}`;
+    const order=['listen','read','assisted','hidden','cumul'],names=['Écouter','Lire','Avec aide','De mémoire','Enchaîner'],cur=task.kind==='remedy'?-1:order.indexOf(p.step);
+    steps=names.map((x,i)=>`<span class="st ${i===cur?'on':i<cur?'done':''}">${x}</span>`).join('')+(task.kind==='remedy'?'<span class="st warn">On revoit</span>':'')}
+  else title={full:'Récitation complète',targeted:'Points faibles',review:'Révision'}[p.phase];
+  return `<div class="sh"><button class="ghost" data-act="home">← Pause</button><div><b>${esc(t.title)}</b><div class="mute">${title}</div></div></div><div class="steps">${steps}</div><div class="bar"><i style="width:${pctOf(t)}%"></i></div>`;
+}
+function vSession(){
+  const t=findText(S.id);if(!t){go('home');return ''}
+  const task=Algo.nextTask(t);if(!task)return vDone(t);
+  S.task=task;const raw=Algo.rangeText(t,task.a,task.b);
+  return sessionHead(t,task)+(task.kind==='recall'?vRecall(t,task,raw):vShow(t,task,raw));
+}
+function vDone(t){
+  const st=Algo.status(t);
+  return `<div class="sh"><button class="ghost" data-act="home">← Accueil</button></div><div class="card center"><div class="big">🎉</div><h2>Bien joué !</h2>
+  <p>${t.p.phase==='review'&&st.next?`« ${esc(t.title)} » est en mémoire. Prochaine révision : <b>${whenLabel(st.next)}</b>.`:'Il n\'y a plus rien à faire pour l\'instant.'}</p><button class="btn primary" data-act="home">Retour à l'accueil</button></div>`;
+}
+function vShow(t,task,raw){
+  const k=task.kind,T={listen:['🎧 Écoute et lis en même temps','Le texte est lu deux fois. Suis-le des yeux.'],read:['🗣 Lis à voix haute','Lis doucement, en articulant bien. Tu peux réécouter avant.'],remedy:['🔁 On revoit le texte','Pas encore tout à fait. Regarde, écoute, puis on réessaie.']}[k];
+  const gate=k==='listen'&&TTS.ok;
+  App.mount=()=>{if(!TTS.ok)return;if(k==='listen')autoplay(raw,t.lang,2);else if(k==='remedy')autoplay(raw,t.lang,1)};
+  return `<div class="card"><h2>${T[0]}</h2><p class="mute">${T[1]}</p><div class="txt">${esc(raw)}</div><div class="row">
+  ${TTS.ok?`<button class="btn" data-act="play">▶ Écouter${k==='listen'?` (<span id="plays">0</span>/2)`:''}</button>`:''}
+  <button class="btn primary" id="nextbtn" data-act="next" ${gate?'disabled':''}>${k==='read'?"J'ai lu ✓":k==='remedy'?'Réessayer →':'Suivant →'}</button></div>
+  ${gate?'<button class="link" data-act="next">Passer</button>':''}</div>`;
+}
+function vRecall(t,task,raw){
+  const words=Algo.tokens(raw).length,multi=task.b>task.a;
+  const ttl=task.purpose==='full'?'🏁 Récite tout le texte de mémoire':task.purpose==='cumul'?`🔗 Enchaîne les morceaux ${task.a+1} à ${task.b+1}`:
+    task.purpose==='review'||task.purpose==='targeted'?'🔁 Retrouve ce morceau':task.mode==='assisted'?'✍️ Avec un coup de pouce : les premières lettres':'🧠 De mémoire';
+  let h=`<div class="card"><h2>${ttl}</h2>`;
+  if(task.cue)h+=`<div class="cue"><small>Ce qui précède</small>${esc(task.cue)}</div>`;
+  if(S.res)return h+vResult(task,raw,S.res)+'</div>';
+  if(S.selfStage===2){h+='<p class="mute">Compare avec le texte. Touche les morceaux où tu as hésité ou oublié.</p>';
+    for(let i=task.a;i<=task.b;i++)h+=`<button class="selfrow" data-act="tog" data-i="${i}"><span class="chk">✅</span><span class="txt">${esc(t.chunks[i].text)}</span></button>`;
+    return h+`<button class="btn primary" data-act="selfDone">Valider</button></div>`}
+  h+=task.mode==='assisted'?`<div class="txt">${Algo.mapWords(raw,w=>`<span class="ini">${esc(w[0])}${'·'.repeat(Math.min(w.length-1,7))}</span>`)}</div>`
+    :`<div class="veil">🙈 Le texte est caché — ${words} mots${multi?`, ${task.b-task.a+1} morceaux`:''}</div>`;
+  if(S.selfStage===1)return h+`<p class="mute">Récite maintenant à voix haute…</p><button class="btn primary" data-act="selfShow">J'ai fini — voir le texte</button></div>`;
+  App.mount=()=>{const i=$('#inp');if(i&&innerWidth>700)i.focus()};
+  return h+`<textarea id="inp" rows="${Math.min(12,3+(task.b-task.a+1)*2)}" placeholder="Écris ou dicte ce dont tu te souviens…" autocapitalize="off" spellcheck="false"></textarea>
+  <div class="row">${STT.ok?'<button class="btn" id="mic" data-act="mic">🎤 Dicter</button>':''}<button class="btn primary" data-act="check">Vérifier ✓</button></div>
+  <button class="link" data-act="self">🗣 Je préfère réciter à voix haute et m'auto-évaluer</button></div>`;
+}
+function vResult(task,raw,r){
+  const ok=Algo.passed(task,r.score);
+  let h=`<div class="score ${ok?'ok':'bad'}"><b>${Math.round(r.score*100)}%</b><span>${ok?'✅ Réussi !':'🔁 Pas encore'}</span></div>`;
+  if(r.self)h+=`<div class="txt">${esc(raw)}</div>`;
+  else{h+=`<div class="txt">${Algo.mapWords(raw,(w,k)=>`<span class="${r.mr[k]?'w-ok':'w-miss'}">${esc(w)}</span>`)}</div>`;
+    if(r.extras.length)h+=`<p class="mute">Mots en trop ou incorrects : ${esc(r.extras.join(', '))}</p>`;
+    h+=`<p class="mute"><span class="w-ok">vert</span> = retrouvé · <span class="w-miss">rouge</span> = oublié</p>`}
+  return h+`<button class="btn primary" data-act="commit">${ok?'Continuer →':'Revoir le texte →'}</button>`;
+}
+async function autoplay(raw,lang,times){
+  const run=App.run;
+  for(let i=0;i<times;i++){const ok=await TTS.speak(raw,lang);if(!ok||run!==App.run)return;playDone();if(i<times-1)await sleep(900);if(run!==App.run)return}
+}
+function playDone(){S.plays++;const a=$('#plays');if(a)a.textContent=S.plays;const b=$('#nextbtn');if(b&&S.task&&S.task.kind==='listen'&&S.plays>=2)b.disabled=false}
+
+/* =====================  ACTIONS  ===================== */
+const Actions={
+  home:()=>go('home'),
+  settings:()=>go('settings'),
+  profile:d=>{App.db.cur=d.id;save();render()},
+  newProfile:()=>{const n=prompt("Prénom de l'élève ?");if(!n||!n.trim())return;const id=uid();App.db.profiles.push({id,name:n.trim().slice(0,20),texts:[]});App.db.cur=id;save();render()},
+  renameProfile:()=>{const n=prompt('Nouveau prénom ?',prof().name);if(!n||!n.trim())return;prof().name=n.trim().slice(0,20);save();render()},
+  delProfile:()=>{if(App.db.profiles.length<2){toast('Il faut garder au moins un élève');return}
+    if(!confirm(`Supprimer ${prof().name} et tous ses textes ?`))return;App.db.profiles=App.db.profiles.filter(p=>p.id!==App.db.cur);App.db.cur=App.db.profiles[0].id;save();go('home')},
+  newText:()=>go('form',null),
+  editText:d=>go('form',d.id),
+  delText:d=>{const t=findText(d.id);if(t&&confirm(`Supprimer « ${t.title} » et sa progression ?`)){prof().texts=prof().texts.filter(x=>x.id!==d.id);save();render()}},
+  sample:()=>{$('#f-raw').value=SAMPLE;if(!$('#f-title').value)$('#f-title').value='Le Corbeau et le Renard';$('#f-raw').dispatchEvent(new Event('input'))},
+  saveText:()=>{const title=$('#f-title').value.trim()||'Sans titre',lang=$('#f-lang').value,raw=$('#f-raw').value.trim(),per=+$('#f-per').value;
+    if(!raw){toast('Colle un texte à apprendre');return}
+    const P=prof(),old=App.arg?findText(App.arg):null;
+    if(old){old.title=title;old.lang=lang;
+      if(raw!==old.raw||per!==old.per){if(!confirm('Le texte a changé : la progression de ce texte repart de zéro. Continuer ?'))return;
+        const nt=Algo.newText({title,lang,raw,per});nt.id=old.id;P.texts[P.texts.indexOf(old)]=nt}}
+    else P.texts.push(Algo.newText({title,lang,raw,per}));
+    save();go('home')},
+  start:d=>openSession(d.id),
+  fullNow:d=>{const t=findText(d.id);t.p.phase='full';save();openSession(d.id)},
+  play:()=>{const t=findText(S.id),run=App.run;TTS.speak(Algo.rangeText(t,S.task.a,S.task.b),t.lang).then(ok=>{if(ok&&run===App.run)playDone()})},
+  next:()=>{const t=findText(S.id);Algo.apply(t,S.task,{});save();step()},
+  mic:(d,b)=>{if(STT.on){STT.stop();return}const t=findText(S.id),inp=$('#inp'),base=inp.value.trim()?inp.value.trim()+' ':'';
+    STT.start(t.lang,txt=>{inp.value=base+txt},()=>{const m=$('#mic');if(m){m.textContent='🎤 Dicter';m.classList.remove('rec')}});b.textContent='⏹ Arrêter';b.classList.add('rec')},
+  check:()=>{const t=findText(S.id);STT.stop();S.res=Algo.grade(t,S.task.a,S.task.b,$('#inp').value);render()},
+  self:()=>{S.selfStage=1;render()},
+  selfShow:()=>{S.selfStage=2;render()},
+  tog:(d,b)=>{const on=b.classList.toggle('bad');S.hes[d.i]=on;b.querySelector('.chk').textContent=on?'⚠️':'✅'},
+  selfDone:()=>{S.res=Algo.gradeSelf(S.task.a,S.task.b,S.hes);S.selfStage=0;render()},
+  commit:()=>{const t=findText(S.id),before=t.p.phase,task=S.task,ok=Algo.passed(task,S.res.score),nb=t.chunks.filter(c=>c.s.learned).length;
+    Algo.apply(t,task,S.res);save();
+    if(before!=='review'&&t.p.phase==='review')toast('🎉 Texte entièrement appris !');
+    else if(ok&&task.purpose==='chunk'&&task.mode==='hidden'&&t.chunks.filter(c=>c.s.learned).length>nb)toast('✅ Morceau appris');
+    else if(before==='full'&&t.p.phase==='targeted')toast('On retravaille les passages fragiles');
+    step()},
+  testVoice:()=>TTS.speak('Bonjour ! On va apprendre ensemble.','fr-FR'),
+  export:()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(App.db)],{type:'application/json'}));
+    a.download=`memo-sauvegarde-${new Date().toISOString().slice(0,10)}.json`;document.body.appendChild(a);a.click();a.remove()},
+  import:()=>$('#imp').click()
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const f=Actions[b.dataset.act];if(f)f(b.dataset,b)});
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+TTS.init();render();
+</script>
+</body>
+</html>
